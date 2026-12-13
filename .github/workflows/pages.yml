@@ -1,4 +1,4 @@
-name: Browser tests and screenshots
+name: Browser tests and Pages
 on:
   push:
     branches: [main]
@@ -27,8 +27,33 @@ jobs:
           node --check js/ui.js
           npm install --no-save --ignore-scripts playwright-core@1.55.0
           CAPTURE=1 CHROME=$(command -v google-chrome) node tests/browser.cjs
-      - uses: actions/upload-artifact@v4
+      - name: Stage public files
+        if: github.event_name != 'pull_request'
+        run: |
+          mkdir public
+          cp -r index.html css js assets screenshots LICENSE public/
+          if [ -d licenses ]; then cp -r licenses public/; fi
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
-          name: previews
-          path: screenshots/
-          retention-days: 5
+          path: public
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: publish
+      - name: Check the deployed page and assets
+        env:
+          SITE: ${{ steps.publish.outputs.page_url }}
+        run: |
+          for item in '' css/style.css js/app.js js/ui.js assets/icon.svg assets/orbit.svg screenshots/desktop.png; do
+            curl --retry 4 --retry-all-errors -fsSL "${SITE%/}/$item" -o /dev/null
+          done
