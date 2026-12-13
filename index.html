@@ -35,10 +35,16 @@
 <div class="row" id="places"></div>
 <div id="state" role="status" class="empty">Search for a city to see its current conditions.</div>
 <div id="forecast" hidden class="stack">
- <div class="card between sky"><div class="stack"><span id="place" class="eyebrow"></span><div id="temp" class="big"></div><h2 id="condition"></h2></div><div id="details" class="stack"></div></div>
- <h2>Next seven days</h2><div id="days"></div>
+ <div class="card between sky"><div class="stack"><span id="place" class="eyebrow" style="overflow-wrap:anywhere"></span><div id="temp" class="big"></div><h2 id="condition"></h2></div><div id="details" class="stack"></div></div>
+ <div class="between">
+  <h2>Next seven days</h2>
+  <div class="row" role="group" aria-label="Temperature unit">
+   <button id="celsius" aria-pressed="true" aria-label="Celsius">°C</button>
+   <button id="fahrenheit" aria-pressed="false" aria-label="Fahrenheit">°F</button>
+  </div>
+ </div><div id="days"></div>
 </div>
-<p class="credit"><small>Weather and locations by <a href="https://open-meteo.com/">Open-Meteo</a> · Local times · °C</small></p>
+<p class="credit"><small>Weather and locations by <a href="https://open-meteo.com/">Open-Meteo</a> · Local times</small></p>
 </main>
 <footer><span>MALZ OFFICIAL</span><a href="https://github.com/malzofficially-png/malz-weather">Source code <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M5 19L19 5 M7 5h12v12"/></svg></a></footer>
 <div role="status" id="notice" aria-live="polite"></div>

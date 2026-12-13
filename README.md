@@ -10,6 +10,7 @@ Find local weather and a seven-day forecast with Open-Meteo.
 
 ## Features
 
+- Switch between Celsius and Fahrenheit for current and daily readings without another request. The browser remembers your choice. Missing measurements appear as a dash.
 - Enter a city and select Search.
 - The first match opens automatically.
 - Switch between light and dark themes. The browser remembers your choice.
@@ -41,11 +42,13 @@ Enter a city and select Search. The first match opens automatically. Choose anot
 | `css/` | Color themes, motion and responsive layout |
 | `js/` | Interactions and application logic |
 | `assets/` | Original SVG artwork, icon and banner |
-| `tests/` | Playwright browser checks |
+| `tests/` | Node.js unit tests and Playwright browser checks |
 | `.github/workflows/` | Tests and GitHub Pages deployment |
 | `screenshots/` | Generated during deployment by headless Chrome |
 
 ## Tests and deployment
+
+Run the unit tests with `node --test tests/*.test.cjs`. They use only Node.js.
 
 Install Node.js 22 and Google Chrome. From the project root, run
 

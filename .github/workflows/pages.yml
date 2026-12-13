@@ -24,6 +24,7 @@ jobs:
       - name: Check JavaScript and test in Chrome
         run: |
           node --check js/app.js
+          node --test tests/*.test.cjs
           node --check js/ui.js
           npm install --no-save --ignore-scripts playwright-core@1.55.0
           CAPTURE=1 CHROME=$(command -v google-chrome) node tests/browser.cjs

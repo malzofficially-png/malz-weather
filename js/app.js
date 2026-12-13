@@ -21,23 +21,70 @@ async function run(task){
   catch{if(controller===current)$('state').textContent='Weather unavailable. Check the connection and try again.';}
   finally{clearTimeout(timer);}
 }
-function forecast(city,signal){
-  return request('https://api.open-meteo.com/v1/forecast?'+new URLSearchParams({
-    latitude:city.latitude, longitude:city.longitude, current:'temperature_2m,weather_code,relative_humidity_2m,wind_speed_10m',
-    daily:'temperature_2m_min,temperature_2m_max,weather_code', timezone:'auto',forecast_days:7
-  }),signal).then(({current:w,daily:d})=>{
-    $('place').textContent=city.name+' · '+(city.country||city.country_code);
-    $('temp').textContent=Math.round(w.temperature_2m)+'°C';
-    $('condition').textContent=summary(w.weather_code);
-    $('details').innerHTML='<p>Humidity · '+Number(w.relative_humidity_2m)+'%</p><p>Wind · '+Number(w.wind_speed_10m)+' km/h</p><small>Updated '+escapeText(w.time.replace('T',' '))+'</small>';
-    $('days').innerHTML=d.time.map((day,i)=>'<div class="card stack"><strong>'+new Date(day+'T12:00').toLocaleDateString('en',{weekday:'short'})+'</strong>'+symbol(d.weather_code[i])+'<small>'+summary(d.weather_code[i])+'</small><span>'+Math.round(d.temperature_2m_max[i])+'° / '+Math.round(d.temperature_2m_min[i])+'°</span></div>').join('');
-    $('state').hidden=true;$('forecast').hidden=false;reveal(document.querySelectorAll('#days .card'));
-  });
+let unit = read('unit', 'C') === 'F' ? 'F' : 'C';
+let report;
+
+function temperature(value) {
+  if (!Number.isFinite(value)) return '—';
+  return Math.round(unit === 'F' ? value * 9 / 5 + 32 : value) + '°';
 }
+
+function renderReport() {
+  $('celsius').setAttribute('aria-pressed', String(unit === 'C'));
+  $('fahrenheit').setAttribute('aria-pressed', String(unit === 'F'));
+  if (!report) return;
+
+  const { current: now, daily } = report;
+  const degrees = temperature(now.temperature_2m);
+  $('temp').textContent = degrees === '—' ? degrees : degrees + unit;
+  $('condition').textContent = Number.isFinite(now.weather_code) ? summary(now.weather_code) : 'Unavailable';
+  const metric = (value, suffix) => Number.isFinite(value) ? value + suffix : '—';
+  $('details').innerHTML = '<p>Humidity · ' + metric(now.relative_humidity_2m, '%') + '</p>' +
+    '<p>Wind · ' + metric(now.wind_speed_10m, ' km/h') + '</p>' +
+    '<small>Updated ' + escapeText(now.time.replace('T', ' ')) + '</small>';
+
+  $('days').innerHTML = daily.time.map((date, i) => {
+    const weekday = new Date(date + 'T12:00').toLocaleDateString('en', { weekday: 'short' });
+    const code = daily.weather_code[i];
+    const condition = Number.isFinite(code) ? symbol(code) + '<small>' + summary(code) + '</small>' : '<small>Unavailable</small>';
+    const high = temperature(daily.temperature_2m_max[i]);
+    const low = temperature(daily.temperature_2m_min[i]);
+    return '<div class="card stack"><strong>' + weekday + '</strong>' + condition +
+      '<span>' + high + ' / ' + low + '</span></div>';
+  }).join('');
+}
+
+function changeUnit(next) {
+  unit = next;
+  save('unit', unit);
+  renderReport();
+}
+
+$('celsius').onclick = () => changeUnit('C');
+$('fahrenheit').onclick = () => changeUnit('F');
+
+async function forecast(city, signal) {
+  const query = new URLSearchParams({
+    latitude: city.latitude, longitude: city.longitude,
+    current: 'temperature_2m,weather_code,relative_humidity_2m,wind_speed_10m',
+    daily: 'temperature_2m_min,temperature_2m_max,weather_code',
+    timezone: 'auto', forecast_days: 7
+  });
+  const data = await request('https://api.open-meteo.com/v1/forecast?' + query, signal);
+  if (signal.aborted) return;
+  report = data;
+  $('place').textContent = [city.name, city.country || city.country_code].filter(Boolean).join(' · ');
+  renderReport();
+  $('state').hidden = true;
+  $('forecast').hidden = false;
+  reveal(document.querySelectorAll('#days .card'));
+}
+
 $('search').onsubmit=e=>{
   e.preventDefault();$('places').replaceChildren();
   run(async signal=>{
     const {results}=await request('https://geocoding-api.open-meteo.com/v1/search?count=4&name='+encodeURIComponent($('city').value.trim()),signal);
+    if (signal.aborted) return;
     if(!results?.length){$('state').textContent='No city found. Try a different spelling.';return;}
     for(const city of results){
       const btn=document.createElement('button');
