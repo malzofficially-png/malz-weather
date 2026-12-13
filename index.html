@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weather · MALZ OFFICIAL</title>
+<meta name="description" content="Find local weather and a seven-day forecast with Open-Meteo.">
+<meta name="theme-color" content="#0b1121">
+<link rel="canonical" href="https://malzofficially-png.github.io/malz-weather/">
+<meta property="og:title" content="Weather · MALZ OFFICIAL">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://malzofficially-png.github.io/malz-weather/">
+<meta property="og:description" content="Find local weather and a seven-day forecast with Open-Meteo.">
+<meta property="og:image" content="https://malzofficially-png.github.io/malz-weather/screenshots/desktop.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="./assets/icon.svg">
+<link rel="stylesheet" href="./css/style.css">
+
+<script defer src="./js/ui.js"></script>
+<script defer src="./js/app.js"></script>
+</head>
+<body class="loading" data-app="malz-weather">
+<header>
+ <div class="brand"><img width="38" height="38" src="./assets/icon.svg" alt=""><span>MALZ <b>OFFICIAL</b></span></div>
+ <span class="tag">Web tools &nbsp; / &nbsp; 02</span>
+ <button id="theme" class="icon" aria-label="Use light mode"><span id="sun"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 7a5 5 0 1 0 .1 0 M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1.5 1.5 M18 18l1.5 1.5 M5 19l1.5-1.5 M18 6l1.5-1.5"/></svg></span><span id="moon" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11"/></svg></span></button>
+</header>
+<main>
+ <div class="intro">
+  <img src="./assets/orbit.svg" loading="lazy" width="400" height="160" alt="">
+  <h1>Weather</h1><p>Find local weather and a seven-day forecast with Open-Meteo.</p>
+ </div>
+ <noscript>Enable JavaScript to use this tool.</noscript>
+ <form id="search" class="row card"><label class="grow"><span class="eyebrow">City or town</span><input id="city" minlength="2" maxlength="100" required placeholder="Kuala Lumpur" value="Kuala Lumpur"></label><button class="primary"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M17 10a7 7 0 1 0-14 0 7 7 0 0 0 14 0 M15 15l6 6"/></svg> Search</button></form>
+<div class="row" id="places"></div>
+<div id="state" role="status" class="empty">Search for a city to see its current conditions.</div>
+<div id="forecast" hidden class="stack">
+ <div class="card between sky"><div class="stack"><span id="place" class="eyebrow"></span><div id="temp" class="big"></div><h2 id="condition"></h2></div><div id="details" class="stack"></div></div>
+ <h2>Next seven days</h2><div id="days"></div>
+</div>
+<p class="credit"><small>Weather and locations by <a href="https://open-meteo.com/">Open-Meteo</a> · Local times · °C</small></p>
+</main>
+<footer><span>MALZ OFFICIAL</span><a href="https://github.com/malzofficially-png/malz-weather">Source code <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M5 19L19 5 M7 5h12v12"/></svg></a></footer>
+<div role="status" id="notice" aria-live="polite"></div>
+</body>
+</html>
